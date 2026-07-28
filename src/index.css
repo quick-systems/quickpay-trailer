@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/*
+  The product's screens are ported into this trailer with their real Tailwind
+  classes, so `font-mono` and the default sans have to resolve to the same
+  Geist faces the app loads. @remotion/google-fonts injects the @font-face
+  rules (see quickpay/theme.ts); this points Tailwind at them.
+*/
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}

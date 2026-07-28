@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>working</title>
+<body>
+  <pre id="out">working</pre>
+  <script>
+    (async () => {
+      const res = await fetch("/obylx%20-%20binx.mp3");
+      const buf = await res.arrayBuffer();
+      const ctx = new OfflineAudioContext(1, 44100, 44100);
+      const audio = await ctx.decodeAudioData(buf);
+
+      const sr = audio.sampleRate;
+      const len = audio.length;
+      const channels = audio.numberOfChannels;
+
+      const mono = new Float32Array(len);
+      for (let c = 0; c < channels; c++) {
+        const data = audio.getChannelData(c);
+        for (let i = 0; i < len; i++) mono[i] += data[i] / channels;
+      }
+
+      // Onset envelope: per-hop RMS, keeping only the rises.
+      const hop = 512;
+      const frames = Math.floor(len / hop);
+      const env = new Float32Array(frames);
+      const rmsArr = new Float32Array(frames);
+      let prev = 0;
+      for (let f = 0; f < frames; f++) {
+        let sum = 0;
+        const start = f * hop;
+        for (let i = 0; i < hop; i++) {
+          const v = mono[start + i];
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / hop);
+        rmsArr[f] = rms;
+        env[f] = Math.max(0, rms - prev);
+        prev = rms;
+      }
+      const envRate = sr / hop;
+
+      // Tempo by autocorrelation of the onset envelope.
+      let best = { bpm: 0, score: -1 };
+      for (let bpm = 60; bpm <= 190; bpm += 0.05) {
+        const lag = Math.round((envRate * 60) / bpm);
+        if (lag < 2 || lag >= frames) continue;
+        let s = 0;
+        for (let i = 0; i + lag < frames; i++) s += env[i] * env[i + lag];
+        s /= frames - lag;
+        if (s > best.score) best = { bpm, score: s };
+      }
+
+      // Beat phase: slide a pulse train at that tempo, take the best fit.
+      const lag = (envRate * 60) / best.bpm;
+      let bestPhase = { offset: 0, score: -1 };
+      for (let o = 0; o < Math.ceil(lag); o++) {
+        let s = 0;
+        for (let k = 0; o + k * lag < frames; k++) s += env[Math.round(o + k * lag)] || 0;
+        if (s > bestPhase.score) bestPhase = { offset: o, score: s };
+      }
+
+      // Loudness per second, for picking which section to use.
+      const perSec = [];
+      const secFrames = Math.round(envRate);
+      for (let s = 0; s * secFrames < frames; s++) {
+        let sum = 0;
+        let n = 0;
+        for (let f = s * secFrames; f < (s + 1) * secFrames && f < frames; f++) {
+          sum += rmsArr[f];
+          n++;
+        }
+        perSec.push(Math.round((sum / Math.max(1, n)) * 1000));
+      }
+
+      // Kept on the page so follow-up questions can be asked without decoding again.
+      window.__env = env;
+      window.__rms = rmsArr;
+      window.__envRate = envRate;
+
+      window.__result = {
+        duration: +(len / sr).toFixed(2),
+        bpm: +best.bpm.toFixed(2),
+        phaseSec: +(bestPhase.offset / envRate).toFixed(4),
+        loudness: perSec.join(","),
+      };
+      document.getElementById("out").textContent = JSON.stringify(window.__result);
+      document.title = "done";
+    })().catch((e) => {
+      document.getElementById("out").textContent = "ERROR " + e.message;
+      document.title = "done";
+    });
+  </script>
+</body>
