@@ -3,22 +3,23 @@ import { Bullet, Title } from "../ui";
 
 /**
  * The shot that answers "is this a toy". Eight capabilities, every one of them
- * shipped and checkable in quickpay today — automatic delivery and refunds
- * from the dashboard, signed webhooks and CSV out of it, discount codes and
- * sale alerts around it, and no cap on how many shops it covers.
+ * shipped and checkable in quickpay today, and — unlike the first cut of this
+ * film — none of them something an earlier shot already showed. Delivery, the
+ * alerts, the signed callback, refunds and the currencies each have their own
+ * shot now, so this list is what is left over rather than a summary.
  *
- * It lands on beat 30.5, under the loudest bar in the track, because a list is
+ * It lands on beat 73.5, under the loudest bar in the track, because a list is
  * the least cinematic thing in the film and needs the music to carry it.
  */
 const INCLUDED = [
-  "Automatic role + DM delivery",
-  "Signed payment webhooks",
-  "Refunds in one click",
+  "Discount codes with usage limits",
   "Sales CSV export",
-  "Discount codes",
-  "13 currencies",
-  "Sale alerts in Discord",
+  "Whole account export as JSON",
+  "A test sender for your webhook",
+  "Per-event alert toggles",
+  "Payouts, tracked as Stripe sends them",
   "Unlimited servers and sites",
+  "No contract, cancel Pro anytime",
 ];
 
 export const Included: React.FC = () => (

@@ -1,35 +1,50 @@
-import { Img, staticFile, useCurrentFrame } from "remotion";
-import { SNAP, ease, easeStr, fade } from "../anim";
+import { useCurrentFrame } from "remotion";
+import { SNAP, ease, easeStr } from "../anim";
 import { BEAT } from "../theme";
+import {
+  Container,
+  Divider,
+  GREEN,
+  Message,
+  Section,
+  Select,
+  Text,
+  VIOLET,
+} from "./discord";
 
 /**
- * The bot's /buy flow, using its real strings and its real embed colour
- * (VIOLET = 0xb66dff) from quickpay-bot/src/index.js. Three states, each one
- * an actual reply the bot sends:
+ * The bot's `/buy` flow, in the Components V2 cards it now builds. Three
+ * states, each one an actual reply from quickpay-bot/src/index.js:
  *
- *   buy()            -> "Choose a product to buy:" + the product select
- *   handleBuySelect  -> "Almost there" + the Pay now link
- *   deliverPending   -> "Payment complete", edited into the same message
+ *   buy()            -> "## Shop", the product list, and the select
+ *   handleBuySelect  -> "## Almost there" and the Pay now section
+ *   deliverPending   -> "## Payment complete", edited into the same message,
+ *                       and green rather than violet
  *
- * Discord's own chrome (surface colours, the APP tag, link blue) is drawn to
- * match its dark theme.
+ * Every string below is copied from that file, including the `-#` subtext and
+ * the `**bold** · \`code\`` product lines, so this is the real reply rather
+ * than an impression of one.
  */
 
-const VIOLET = "#b66dff";
-const EMBED_BG = "#2b2d31";
-const LINK = "#00a8fc";
-const BODY = "#dbdee1";
+/** Drawn at Discord's own metrics, then scaled as one piece by the scene. */
+export const NATURAL = { width: 640, height: 452 };
 
-/** Card is drawn at Discord's own metrics, then scaled as one piece. */
-export const NATURAL = { width: 830, height: 292 };
+/** State changes on the shot's own beats. */
+export const SELECT = Math.round(1.5 * BEAT);
+export const PAID = Math.round(3.25 * BEAT);
 
-/** State changes on the shot's own beats — 1.25 and 2.5 in. */
-export const SELECT = Math.round(1.25 * BEAT);
-export const PAID = Math.round(2.5 * BEAT);
+/**
+ * How tall each state's card is. Discord shrinks a message when it is edited,
+ * so the card follows the state instead of reserving room for the tallest one —
+ * holding the shop's height through "Payment complete" would leave two thirds
+ * of the card empty for the last two seconds of the shot.
+ */
+const HEIGHTS = { shop: 322, link: 158, done: 108 };
 
+/** api/bot/products, shaped as the select options the bot builds from it. */
 const PRODUCTS = [
-  { name: "VIP Rank", price: "24.99", currency: "USD" },
-  { name: "Colour role", price: "4.99", currency: "USD" },
+  { name: "VIP Rank", note: "24.99 USD" },
+  { name: "Colour role", note: "4.99 USD" },
 ];
 
 export const DiscordBuy: React.FC = () => {
@@ -40,140 +55,85 @@ export const DiscordBuy: React.FC = () => {
       style={{
         width: NATURAL.width,
         height: NATURAL.height,
-        backgroundColor: "#313338",
-        borderRadius: 14,
-        overflow: "hidden",
-        padding: "24px 24px 0",
-        fontFamily: "Geist",
-        display: "flex",
-        flexDirection: "column",
+        position: "relative",
       }}
     >
-      <div style={{ display: "flex", gap: 16, flex: 1 }}>
-        <Img
-          src={staticFile("logo.webp")}
+      <Message command="/buy" ephemeral width={NATURAL.width}>
+        <div
           style={{
-            width: 40,
-            height: 40,
-            borderRadius: 9999,
-            backgroundColor: "#1e1f22",
-            flexShrink: 0,
+            position: "relative",
+            height: ease(
+              frame,
+              [SELECT - 7, SELECT + 8, PAID - 7, PAID + 8],
+              [HEIGHTS.shop, HEIGHTS.link, HEIGHTS.link, HEIGHTS.done],
+              SNAP,
+            ),
           }}
-        />
-
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 16, fontWeight: 600, color: "#fff" }}>quickpay</span>
-            <span
-              style={{
-                fontSize: 10,
-                fontWeight: 600,
-                color: "#fff",
-                backgroundColor: "#5865f2",
-                borderRadius: 4,
-                padding: "2px 5px",
-              }}
-            >
-              APP
-            </span>
-            <span style={{ fontSize: 12, color: "#949ba4" }}>Only you can see this</span>
-          </div>
-
-          <div style={{ position: "relative", marginTop: 10, height: 184 }}>
-            <Reply from={0} to={SELECT}>
-              <Embed description="Choose a product to buy:" />
-              <SelectMenu />
-            </Reply>
-
-            <Reply from={SELECT} to={PAID}>
-              <Embed
-                title="Almost there"
-                description={
-                  <>
-                    Your payment link is ready:
-                    <br />
-                    <br />
-                    <b style={{ color: LINK }}>Pay now</b>
-                    <br />
-                    <br />
-                    Complete it in your browser. Once payment succeeds I&apos;ll deliver your
-                    product and DM you a confirmation.
-                  </>
-                }
+        >
+          <Reply from={0} to={SELECT}>
+            <Container accent={VIOLET}>
+              <Text>## Shop</Text>
+              <Divider />
+              <Text>
+                {PRODUCTS.map((p) => `**${p.name}** · \`${p.note}\``).join("\n")}
+              </Text>
+              <Divider />
+              <Select
+                placeholder="Select a product"
+                options={PRODUCTS}
+                open
+                delay={8}
+                highlight={frame >= 20 ? 0 : -1}
               />
-            </Reply>
+            </Container>
+          </Reply>
 
-            <Reply from={PAID} to={9999}>
-              <Embed
-                title="Payment complete"
-                description={
-                  <>
-                    Your purchase of <b style={{ color: "#fff" }}>VIP Rank</b> is complete -
-                    check your DMs.
-                  </>
-                }
-              />
-            </Reply>
-          </div>
+          <Reply from={SELECT} to={PAID}>
+            <Container accent={VIOLET}>
+              <Text>## Almost there</Text>
+              <Divider />
+              <Section button="Pay now">
+                Your payment link is ready — finish it in your browser.
+              </Section>
+              <Divider />
+              <Text>
+                -# Once payment succeeds your product is delivered automatically and you
+                get a DM.
+              </Text>
+            </Container>
+          </Reply>
+
+          {/* The same message, edited. Green is the bot's own signal that the
+              sale closed — ui.js GREEN, set only on a completed purchase. */}
+          <Reply from={PAID} to={9999}>
+            <Container accent={GREEN}>
+              <Text>## Payment complete</Text>
+              <Divider />
+              <Text>**VIP Rank** is yours. Check your DMs for the details.</Text>
+            </Container>
+          </Reply>
         </div>
-      </div>
-
-      <div style={{ height: 1, backgroundColor: "rgba(255,255,255,0.06)" }} />
-      <p style={{ fontSize: 13, color: "#949ba4", padding: "16px 0" }}>
-        {frame >= PAID ? "Role granted · delivered automatically" : "Used /buy"}
-      </p>
+      </Message>
     </div>
   );
 };
 
 /**
- * The buyer's DM, arriving as its own card. Copy is the bot's, verbatim from
- * the `Purchase complete` branch — this is the whole promise of the product in
- * two sentences, so it gets its own object on screen rather than a mention.
+ * The DM that lands the moment the role is granted, as its own card. This is
+ * the whole promise of the product in three lines, so the film gives it a shot
+ * of its own rather than a corner of one.
  */
-export const DiscordDm: React.FC<{ delay?: number }> = ({ delay = 0 }) => {
-  const frame = useCurrentFrame();
-
-  return (
-    <div
-      style={{
-        width: 470,
-        backgroundColor: "#313338",
-        borderRadius: 14,
-        padding: 20,
-        fontFamily: "Geist",
-        boxShadow: "0 30px 70px rgba(0,0,0,0.6)",
-        border: "1px solid rgba(255,255,255,0.07)",
-        opacity: fade(frame, delay, 10),
-        translate: easeStr(frame, [delay, delay + 20], ["24px 0px", "0px 0px"], SNAP),
-      }}
-    >
-      <p
-        style={{
-          fontSize: 11,
-          fontWeight: 600,
-          letterSpacing: "0.14em",
-          color: "#949ba4",
-          marginBottom: 12,
-        }}
-      >
-        DIRECT MESSAGE
-      </p>
-      <Embed
-        title="Purchase complete"
-        description={
-          <>
-            Your purchase of <b style={{ color: "#fff" }}>VIP Rank</b> is complete. Thanks for
-            your support!
-            <br />
-            <br />
-            You have been given your role.
-          </>
-        }
-      />
-    </div>
-  );
-};
+export const DiscordDelivery: React.FC<{ delay?: number }> = ({ delay = 0 }) => (
+  <Message width={620} delay={delay}>
+    <Container accent={GREEN} width={540}>
+      <Text>## Purchase complete</Text>
+      <Divider />
+      <Text>{"Thanks for your support — **VIP Rank** is now yours.\n-# Your role has been added in the server."}</Text>
+      <Divider />
+      <Text>{"### From the seller\nWelcome in. Your perks are live right now — say hi in #vip."}</Text>
+    </Container>
+  </Message>
+);
 
 /** One state of the ephemeral reply, crossfading to the next. */
 const Reply: React.FC<{ children: React.ReactNode; from: number; to: number }> = ({
@@ -187,90 +147,14 @@ const Reply: React.FC<{ children: React.ReactNode; from: number; to: number }> =
     <div
       style={{
         position: "absolute",
-        inset: 0,
+        top: 0,
+        left: 0,
+        right: 0,
         opacity: ease(frame, [from, from + 8, to - 7, to - 1], [0, 1, 1, 0], SNAP),
         translate: easeStr(frame, [from, from + 14], ["0px 10px", "0px 0px"], SNAP),
       }}
     >
       {children}
-    </div>
-  );
-};
-
-/** Discord's embed: colour bar on the left, title, description. */
-const Embed: React.FC<{ title?: string; description: React.ReactNode }> = ({
-  title,
-  description,
-}) => (
-  <div
-    style={{
-      display: "flex",
-      backgroundColor: EMBED_BG,
-      borderRadius: 4,
-      overflow: "hidden",
-      maxWidth: 520,
-    }}
-  >
-    <div style={{ width: 4, backgroundColor: VIOLET, flexShrink: 0 }} />
-    <div style={{ padding: "14px 16px 14px 12px" }}>
-      {title ? (
-        <p style={{ fontSize: 16, fontWeight: 600, color: "#fff", marginBottom: 6 }}>{title}</p>
-      ) : null}
-      <p style={{ fontSize: 15, lineHeight: 1.375, color: BODY }}>{description}</p>
-    </div>
-  </div>
-);
-
-/** The product picker: placeholder and option labels the bot actually sets. */
-const SelectMenu: React.FC = () => {
-  const frame = useCurrentFrame();
-
-  return (
-    <div style={{ maxWidth: 520, marginTop: 8 }}>
-      <div
-        style={{
-          height: 38,
-          borderRadius: 4,
-          backgroundColor: "#1e1f22",
-          border: "1px solid rgba(0,0,0,0.35)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 12px",
-          fontSize: 14,
-          color: "#b5bac1",
-        }}
-      >
-        Select a product
-        <span style={{ fontSize: 11 }}>▾</span>
-      </div>
-
-      <div
-        style={{
-          marginTop: 6,
-          borderRadius: 4,
-          backgroundColor: "#2b2d31",
-          border: "1px solid rgba(0,0,0,0.35)",
-          overflow: "hidden",
-          opacity: fade(frame, 8, 10),
-        }}
-      >
-        {PRODUCTS.map((product, index) => (
-          <div
-            key={product.name}
-            style={{
-              padding: "8px 12px",
-              backgroundColor:
-                index === 0 && frame >= 16 ? "rgba(255,255,255,0.06)" : "transparent",
-            }}
-          >
-            <p style={{ fontSize: 14, fontWeight: 500, color: "#f2f3f5" }}>{product.name}</p>
-            <p style={{ fontSize: 12, color: "#b5bac1", marginTop: 2 }}>
-              {product.price} {product.currency}
-            </p>
-          </div>
-        ))}
-      </div>
     </div>
   );
 };

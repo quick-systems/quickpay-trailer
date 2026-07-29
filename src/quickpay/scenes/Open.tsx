@@ -6,10 +6,14 @@ import { Rule } from "../ui";
 const SIZE = 78;
 
 /**
- * Cold open, three and a half beats over the track's quiet intro. The mark
- * lands in ten frames and the wordmark's tracking closes onto the header's
- * 0.16em behind it — one gesture, finished well before the shot is, so the
- * film opens on a logo at rest rather than on a logo still arriving.
+ * Cold open, four beats, and the track is not playing for most of them: it
+ * drops out completely from b0.4 to b1.4 and slams back with hits at b1.5 and
+ * b2.25 — frames 8 to 29, then 31 and 47.
+ *
+ * The mark arrives inside the hole and the wordmark's tracking closes onto the
+ * header's 0.16em behind it. The rule is held back to frame 31 so it draws on
+ * the first hit rather than into silence, and the whole gesture is finished by
+ * the second one, so the film opens on a logo at rest.
  */
 export const Open: React.FC = () => {
   const frame = useCurrentFrame();
@@ -25,9 +29,9 @@ export const Open: React.FC = () => {
             width: SIZE * 1.9,
             height: SIZE * 1.9,
             marginLeft: -SIZE * 0.24,
-            opacity: fade(frame, 0, 8),
-            scale: ease(frame, [0, 18], [0.82, 1], OUT),
-            filter: `blur(${ease(frame, [0, 12], [14, 0], OUT)}px)`,
+            opacity: fade(frame, 6, 9),
+            scale: ease(frame, [6, 26], [0.82, 1], OUT),
+            filter: `blur(${ease(frame, [6, 20], [14, 0], OUT)}px)`,
           }}
         />
         <span
@@ -37,8 +41,8 @@ export const Open: React.FC = () => {
             fontWeight: 700,
             color: "#fff",
             whiteSpace: "nowrap",
-            opacity: fade(frame, 4, 10),
-            letterSpacing: easeStr(frame, [4, 26], ["0.52em", "0.16em"], OUT),
+            opacity: fade(frame, 11, 10),
+            letterSpacing: easeStr(frame, [11, 34], ["0.52em", "0.16em"], OUT),
             textIndent: "0.16em",
           }}
         >
@@ -46,7 +50,7 @@ export const Open: React.FC = () => {
         </span>
       </div>
 
-      <Rule delay={16} duration={20} width={640} />
+      <Rule delay={31} duration={16} width={640} />
     </AbsoluteFill>
   );
 };

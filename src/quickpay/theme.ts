@@ -36,42 +36,68 @@ export const BEAT = FRAMES_PER_BEAT;
 export const beat = (n: number) => Math.round(n * FRAMES_PER_BEAT);
 
 /**
- * Where the film starts in the track: a downbeat at 206.801s. Measuring the
- * RMS envelope from there in quarter-second bins gives the shape every cut
- * below is hung on:
+ * Where the film starts in the track: a downbeat at 176.847s, which is beat 253
+ * of the file. The first cut of this trailer opened at beat 296 and ran the
+ * last 40.5 beats; saying more about the product than "here it is" needed more
+ * track, and 43 beats earlier is the last point before the end where the music
+ * drops out for long enough to open on.
  *
- *   b0.0 – b6.8   intro, and a hole at b6.4 where the track drops out
- *   b7.1          the drop — the loudest single onset in the first half
- *   b7   – b20.4  full energy, peaks at b15.0 and b19.0
- *   b20.4– b22.2  breakdown, the one quiet stretch in the body
- *   b22.2– b36.5  the rebuild, climbing to b31.15 — the loudest bar in the file
- *   b36.5– b40.5  outro, decaying to silence at b40.5
+ * Measuring the RMS envelope from 176.847s in quarter-beat bins gives the shape
+ * every cut below is hung on. Beats are film-relative:
  *
- * The track is over at b40.5, which is why the film is: past it there is
+ *   b0.4 – b1.4   the track drops out completely — the cold open sits in it
+ *   b1.5, b2.25   two hits, the track slamming back in
+ *   b2   – b32    the body, at full energy, accented every fourth beat
+ *   b32  – b34.5  falling away
+ *   b34.5– b38    the deep breakdown, the quietest stretch in the film
+ *   b38  – b43    the rebuild
+ *   b43  – b49    an intro passage again, declining
+ *   b49  – b50    a hole
+ *   b50           the drop — the loudest single onset in the file's second half
+ *   b50  – b63.5  full energy, peaks at b58 and b62
+ *   b63.5– b65.2  a short second breakdown
+ *   b65.2– b79.5  the last rebuild, climbing to b74 — the loudest bar in the file
+ *   b79.5– b83.5  outro, decaying to silence at b83.5
+ *
+ * The track is over at b83.5, which is why the film is: past it there is
  * nothing to cut to.
  */
-export const AUDIO_START_SEC = 206.801;
+export const AUDIO_START_SEC = 176.847;
 export const AUDIO_TRIM_FRAMES = Math.round(AUDIO_START_SEC * FPS);
 
 /**
  * Cut points in beats. Adjacent shots share a boundary, so there are no gaps.
- * The three that matter: the first product shot opens on the drop at b7, the
- * one statement in the film sits in the breakdown at b20.5, and the capability
- * list lands on the loudest bar at b31.
+ * The four that matter: the film's claim about itself lands on the body at b8,
+ * the one statement sits in the deep breakdown at b32, the sale opens on the
+ * drop at b50, and the capability list takes the loudest bar at b73.5.
+ *
+ * The order is an argument. The first half is what changed — the bot's new
+ * cards, the alerts, the signed callback, what was hardened — because quickpay
+ * has been out for a while and "it exists" is no longer the news. The second
+ * half, from the drop on, is the product doing its job, which is the same film
+ * the first cut was.
  */
 const CUTS = {
-  open: [0, 3.5],
-  hero: [3.5, 7],
-  sale: [7, 12.5],
-  embed: [12.5, 15],
-  website: [15, 19],
-  money: [19, 22.5],
-  rail: [22.5, 26.5],
-  dashboard: [26.5, 30.5],
-  included: [30.5, 34.5],
-  feeFree: [34.5, 36],
-  feePro: [36, 37.5],
-  close: [37.5, 40.5],
+  open: [0, 4],
+  hero: [4, 8],
+  turn: [8, 12],
+  panels: [12, 18],
+  alerts: [18, 23],
+  webhook: [23, 27],
+  hardened: [27, 32],
+  money: [32, 38],
+  rail: [38, 43],
+  refunds: [43, 46.5],
+  currencies: [46.5, 50],
+  sale: [50, 56],
+  delivery: [56, 60],
+  embed: [60, 63.5],
+  website: [63.5, 67.5],
+  dashboard: [67.5, 73.5],
+  included: [73.5, 77.5],
+  feeFree: [77.5, 79],
+  feePro: [79, 80.5],
+  close: [80.5, 83.5],
 } as const satisfies Record<string, readonly [number, number]>;
 
 const shot = ([from, to]: readonly [number, number]) => ({
@@ -79,25 +105,14 @@ const shot = ([from, to]: readonly [number, number]) => ({
   duration: beat(to) - beat(from),
 });
 
-export const SCENES = {
-  open: shot(CUTS.open),
-  hero: shot(CUTS.hero),
-  sale: shot(CUTS.sale),
-  embed: shot(CUTS.embed),
-  website: shot(CUTS.website),
-  money: shot(CUTS.money),
-  rail: shot(CUTS.rail),
-  dashboard: shot(CUTS.dashboard),
-  included: shot(CUTS.included),
-  feeFree: shot(CUTS.feeFree),
-  feePro: shot(CUTS.feePro),
-  close: shot(CUTS.close),
-};
+export const SCENES = Object.fromEntries(
+  Object.entries(CUTS).map(([name, cut]) => [name, shot(cut)]),
+) as Record<keyof typeof CUTS, { from: number; duration: number }>;
 
 /** Beats a shot changes on — the background lifts on each. */
 export const IMPACT_BEATS: number[] = Object.values(CUTS).map(([from]) => from);
 
-export const TOTAL_DURATION = beat(40.5);
+export const TOTAL_DURATION = beat(83.5);
 
 /**
  * Every number and string the film asserts about the product, in one place,
@@ -113,6 +128,22 @@ export const PRODUCT = {
   /** PRO_BREAK_EVEN, rendered as $100 on quickpay's own pricing section. */
   breakEven: "100",
   url: "quickpay.kotelek.dev",
+  /** CURRENCIES, quickpay/src/lib/currencies.js — in the file's own order. */
+  currencies: [
+    "PLN",
+    "EUR",
+    "USD",
+    "GBP",
+    "CAD",
+    "AUD",
+    "CHF",
+    "SEK",
+    "NOK",
+    "DKK",
+    "CZK",
+    "BRL",
+    "JPY",
+  ],
   /** The snippet quickpay's dashboard puts on the clipboard, WebsiteButtons.js. */
   snippet: [
     "<quickpay-checkout-button",
