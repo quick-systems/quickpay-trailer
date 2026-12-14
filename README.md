@@ -90,7 +90,7 @@ came from:
 | the checkout modal | the stylesheet `public/quickpay.v1.js` injects |
 | the two-tag snippet | what the dashboard puts on the clipboard |
 | the sales screen | `app/dash/sales/page.js`, class for class |
-| the fees and the currencies | `lib/fees.js` and `lib/currencies.js` |
+| the fees and the currencies | `lib/plans.js` and `lib/currencies.js` |
 
 Every number the film asserts lives in one place — `PRODUCT` in `theme.ts` — so
 a stale claim is one edit to fix. A trailer quoting the wrong fee is worse than
@@ -138,7 +138,7 @@ touching a component: drop a file in `public/` and name it in `SHOTS` in
 | [**quickpay**](https://github.com/quick-systems/quickpay) | Payments for Discord servers and websites. The subject of this film. |
 | [**quickpay-bot**](https://github.com/quick-systems/quickpay-bot) | The Discord bot, and the source of every card the trailer shows. |
 | [**quickshop**](https://github.com/quick-systems/quickshop) | A ready made storefront for Minecraft servers. |
-| [**minecraft-plugin**](https://github.com/quick-systems/minecraft-plugin) | The Spigot plugin that delivers paid quickshop orders in game. |
+| [**minecraft-plugin**](https://github.com/quick-systems/minecraft-plugin) | The plugin for Spigot, Paper, Folia and Velocity that delivers paid quickshop orders in game. |
 | [**quickshop-themes**](https://github.com/quick-systems/quickshop-themes) | Community CSS themes for quickshop storefronts. |
 
 ## License

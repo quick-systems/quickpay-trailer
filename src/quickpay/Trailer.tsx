@@ -12,7 +12,7 @@ import { Hardened } from "./scenes/Hardened";
 import { Included } from "./scenes/Included";
 import { Money } from "./scenes/Money";
 import { Open } from "./scenes/Open";
-import { FeeFree, FeePro } from "./scenes/Pricing";
+import { FeeFree, FeeNetwork } from "./scenes/Pricing";
 import { ProductDashboard } from "./scenes/ProductDashboard";
 import { ProductSale } from "./scenes/ProductSale";
 import { ProductWebsite } from "./scenes/ProductWebsite";
@@ -173,8 +173,8 @@ export const Trailer: React.FC = () => {
         <FeeFree />
       </Cut>
 
-      <Cut name="19 · 0%" scene={SCENES.feePro} push={0.05} pulse={{ amount: 0.015 }}>
-        <FeePro />
+      <Cut name="19 · 0%" scene={SCENES.feeNetwork} push={0.05} pulse={{ amount: 0.015 }}>
+        <FeeNetwork />
       </Cut>
 
       {/* Nothing follows, so this one fades to black with the track. */}

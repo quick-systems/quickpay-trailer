@@ -96,7 +96,7 @@ const CUTS = {
   dashboard: [67.5, 73.5],
   included: [73.5, 77.5],
   feeFree: [77.5, 79],
-  feePro: [79, 80.5],
+  feeNetwork: [79, 80.5],
   close: [80.5, 83.5],
 } as const satisfies Record<string, readonly [number, number]>;
 
@@ -121,12 +121,14 @@ export const TOTAL_DURATION = beat(83.5);
  * quotes none.
  */
 export const PRODUCT = {
-  /** FREE_FEE_PERCENT / PRO_FEE_PERCENT / PRO_PRICE_MONTHLY, quickpay/src/lib/fees.js */
+  /**
+   * planCatalog() in quickpay/src/lib/plans.js: Free takes 5% per sale, Pro
+   * 1.5% for 12 USD a month, Network 0% for 29 USD a month. The film shows
+   * Free and Network, the two ends of the range.
+   */
   freeFee: "5%",
-  proFee: "0%",
-  proPrice: "4.99",
-  /** PRO_BREAK_EVEN, rendered as $100 on quickpay's own pricing section. */
-  breakEven: "100",
+  networkFee: "0%",
+  networkPrice: "29",
   url: "quickpay.kotelek.dev",
   /** CURRENCIES, quickpay/src/lib/currencies.js — in the file's own order. */
   currencies: [

@@ -5,17 +5,17 @@ import { Sheen } from "../ui";
 
 /**
  * Pricing as a single subtraction, one number per shot, a beat and a half
- * each. The numbers are quickpay's own — FREE_FEE_PERCENT, PRO_FEE_PERCENT and
- * PRO_PRICE_MONTHLY, kept in PRODUCT so there is one place to correct them.
+ * each. The numbers are quickpay's own, from the plan catalog in
+ * lib/plans.js, kept in PRODUCT so there is one place to correct them.
  */
 export const FeeFree: React.FC = () => (
   <Figure value={PRODUCT.freeFee} caption="Per sale. Nothing else." />
 );
 
-export const FeePro: React.FC = () => (
+export const FeeNetwork: React.FC = () => (
   <Figure
-    value={PRODUCT.proFee}
-    caption={`With Pro · $${PRODUCT.proPrice} a month`}
+    value={PRODUCT.networkFee}
+    caption={`With Network · $${PRODUCT.networkPrice} a month`}
     glow
   />
 );

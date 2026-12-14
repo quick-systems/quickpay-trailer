@@ -19,7 +19,7 @@ const INCLUDED = [
   "Per-event alert toggles",
   "Payouts, tracked as Stripe sends them",
   "Unlimited servers and sites",
-  "No contract, cancel Pro anytime",
+  "No contract, cancel your plan anytime",
 ];
 
 export const Included: React.FC = () => (
