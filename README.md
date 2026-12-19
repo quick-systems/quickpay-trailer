@@ -37,12 +37,12 @@ list of beat numbers, every shot is a React component, and `npx remotion render`
 reproduces the same film byte for byte.
 
 The current cut is the **relaunch**. quickpay has been live for a while, so
-"it exists" is no longer the news — the first half is what changed, and the
+"it exists" is no longer the news: the first half is what changed, and the
 second half, from the drop onward, is the product doing its job.
 
 ## The edit is data
 
-The track is *obylx — binx*, measured at **86.133 BPM** with its first beat at
+The track is *obylx - binx*, measured at **86.133 BPM** with its first beat at
 0.6078s. That makes one beat 20.898 frames at 30 fps, which is not a whole
 number, so cut points are kept in **beats** and rounded to frames once, at the
 boundary:
@@ -58,7 +58,7 @@ const CUTS = {
 };
 ```
 
-The film starts 176.847s into the track — its beat 253 — and ends when the track
+The film starts 176.847s into the track (its beat 253) and ends when the track
 does, at beat 336.5. Everything in between is hung on the RMS envelope measured
 from there:
 
@@ -67,12 +67,12 @@ from there:
 | 0.4 – 1.4 | drops out completely | the cold open sits in the silence |
 | 1.5, 2.25 | two hits, slamming back in | the rule draws and the logo settles |
 | 2 – 32 | the body, at full energy | what changed: the bot, alerts, webhooks, hardening |
-| 34.5 – 38 | the deep breakdown | *"Your Stripe. Your money."* — the one statement |
+| 34.5 – 38 | the deep breakdown | *"Your Stripe. Your money."*, the one statement |
 | 43 – 49 | quiet, declining, then a hole | refunds and currencies, the small stuff |
 | **50** | **the drop** | a sale, happening |
 | 50 – 73 | the last build | delivery, the embed, the website, the dashboard |
 | 73.5 | the loudest bar in the file | the capability list |
-| 79.5 – 83.5 | outro, decaying to silence | 5%, 0%, and the close |
+| 79.5 – 83.5 | outro, decaying to silence | 5% on Free, 0% on Network, and the close |
 
 ## The shots are the product
 
@@ -84,7 +84,7 @@ came from:
 |---|---|
 | the bot's `/help`, `/dashboard` and `/buy` cards | `quickpay-bot/src/ui.js` and `index.js`, in Components V2 |
 | the delivery DM | the bot's `deliveryPanel`, green, seller's message and all |
-| the sale alerts | `quickpay/src/lib/notify.js` — still embeds, because they are webhook messages |
+| the sale alerts | `quickpay/src/lib/notify.js`, still embeds, because they are webhook messages |
 | the signed callback | `lib/deliver-webhook.js`, header for header |
 | the hardening list | `bot-auth.js`, `rate-limit.js`, `origin.js`, `deliver-webhook.js` |
 | the checkout modal | the stylesheet `public/quickpay.v1.js` injects |
@@ -92,7 +92,7 @@ came from:
 | the sales screen | `app/dash/sales/page.js`, class for class |
 | the fees and the currencies | `lib/plans.js` and `lib/currencies.js` |
 
-Every number the film asserts lives in one place — `PRODUCT` in `theme.ts` — so
+Every number the film asserts lives in one place, `PRODUCT` in `theme.ts`, so
 a stale claim is one edit to fix. A trailer quoting the wrong fee is worse than
 one quoting none.
 
@@ -106,7 +106,7 @@ public/
 src/
   Root.tsx                the two compositions, QuickpayTrailer and Banner
   quickpay/
-    Trailer.tsx           the edit — twenty Cuts, in order
+    Trailer.tsx           the edit: twenty Cuts, in order
     theme.ts              the beat grid, the cut list, and every claim the film makes
     anim.ts               four easing curves and the helpers built on them
     ui.tsx                Shot, Cut, Statement, Title, Panel, Bullet, Counter
